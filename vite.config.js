@@ -7,7 +7,7 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['mark.png'],
+      includeAssets: ['mark.png', 'favicon.png'],
       manifest: {
         name: 'LakshmiNarayan Dental Health Care',
         short_name: 'LakshmiNarayan',
