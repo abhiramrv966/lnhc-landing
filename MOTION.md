@@ -26,7 +26,7 @@ npm i -D vite @vitejs/plugin-vue vite-plugin-pwa
 | `data-stagger` | A list or grid; its **children** animate | Each child rises 60px and fades in, one after another | 0.9s, stagger 0.08s, plays once |
 | `data-zoom` | An image (or a wrapper around images) inside a frame with `overflow: hidden` | Zooms from 115% to 100% while scrolling into view | Scrubbed from "top bottom" to "center center" |
 | `data-count="7"` | A number | Counts up from 0 | 1.4s, `power2.out`, plays once |
-| `.smiles-intro` + `data-split-top` / `data-split-bot` / `data-split-label` + `.smiles-content` | The smile library intro (see section 5) | A close-up smile is pinned, then splits open top and bottom as you scroll, revealing the title behind it | Pinned 240vh, scrub 0.6 |
+| `.smiles` + `data-split-top` / `data-split-bot` / `data-split-label` + `.smiles-content` | The smile library (see section 5) | A close-up smile is pinned, then splits open top and bottom as you scroll, revealing the gallery behind it | Pinned 230–240vh, scrub 0.6 |
 | `data-words` | A paragraph | Each word lights up as you scroll past | opacity 0.15 → 1, scrubbed |
 | `data-ba` | The before/after frame | The handle sweeps from 85% to 50% once, so people see it moves | 1.6s, `power3.inOut` |
 
@@ -71,7 +71,7 @@ export function initMotion(root, baPos) {
       gsap.fromTo(img, { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'center center', scrub: true } })
     })
 
-    const intro = root.querySelector('.smiles-intro')
+    const intro = root.querySelector('.smiles')
     if (intro) {
       gsap.timeline({ scrollTrigger: { trigger: intro, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
         .to('[data-split-top]', { yPercent: -55, ease: 'power1.in' }, 0)
@@ -95,7 +95,7 @@ export function initMotion(root, baPos) {
     const ba = root.querySelector('[data-ba]')
     if (ba && baPos) {
       const o = { v: 85 }
-      gsap.to(o, { v: 50, duration: 1.6, ease: 'power3.inOut', onUpdate: () => (baPos.value = o.v), scrollTrigger: { trigger: ba, start: 'top 65%', once: true } })
+      gsap.to(o, { v: 50, duration: 1.6, ease: 'power3.inOut', onUpdate: () => (baPos.value = o.v), scrollTrigger: { trigger: '.smiles', start: 'top -75%', once: true } }) // once the split has opened
     }
   }, root)
 
@@ -130,24 +130,27 @@ function go(href) {
 
 ## 5. Smile library split reveal: markup and CSS
 
+Put the **whole gallery inside `.smiles-content`**, so the split opens onto something real. If only a title sits behind the split, the pinned screen looks empty while scrolling (LakshmiNarayan's first version had this problem).
+
 ```html
 <section id="smiles" class="smiles">
-  <div class="smiles-intro">
-    <div class="smiles-pin">
-      <div class="smiles-content"><span>Smile library</span><h2>See the <em>difference.</em></h2></div>
-      <div class="split split-top" data-split-top><img src="close-up-smile.jpg" alt=""></div>
-      <div class="split split-bot" data-split-bot><img src="close-up-smile.jpg" alt=""></div>
-      <div class="split-label" data-split-label>Every smile tells a story</div>
+  <div class="smiles-pin">
+    <div class="smiles-content">
+      <span>Smile library</span>
+      <h2>See the <em>difference.</em></h2>
+      <!-- the gallery: K1 uses a photo carousel, LakshmiNarayan a before/after slider + case buttons -->
     </div>
+    <div class="split split-top" data-split-top><img src="close-up-smile.jpg" alt=""></div>
+    <div class="split split-bot" data-split-bot><img src="close-up-smile.jpg" alt=""></div>
+    <div class="split-label" data-split-label>Every smile tells a story</div>
   </div>
-  <!-- gallery or before/after slider follows here -->
 </section>
 ```
 
 ```css
-.smiles-intro { position: relative; height: 240vh; }
+.smiles { position: relative; height: 230vh; }
 .smiles-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-.smiles-content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.smiles-content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 2.4vh, 26px); padding: 84px 20px 24px; text-align: center; }
 .split { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
 .split img { width: 100%; height: 100%; object-fit: cover; }
 .split-top { clip-path: inset(0 0 50% 0); }
@@ -155,14 +158,16 @@ function go(href) {
 .split-label { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; letter-spacing: .4em; text-transform: uppercase; }
 
 @media (prefers-reduced-motion: reduce) {
-  .smiles-intro { height: auto; }
-  .smiles-pin { position: relative; height: auto; }
-  .smiles-content { position: relative; }
+  .smiles { height: auto; }
+  .smiles-pin { position: relative; height: auto; min-height: 100svh; }
+  .smiles-content { position: relative; min-height: 100svh; }
   .split, .split-label { display: none; }
 }
 ```
 
-Choose a **landscape close-up of a smile**: the image splits along the middle, so it should split between the lips. K1 puts its whole gallery inside `.smiles-content`. LakshmiNarayan puts only the title there and lets the before/after slider follow below, which works better on phones.
+- Choose a **landscape close-up of a smile** for the split: it splits along the middle, so it should split between the lips.
+- Everything inside `.smiles-content` must fit one phone screen (about 812px tall). Size a slider frame with `width: min(100%, 880px, 52svh * 1.6)` so it shrinks on short screens.
+- **Before/after photos:** never fake a "before" with a filter over the whole photo; it just looks like a filtered picture. Until the clinic has real patient photos, LakshmiNarayan uses stock close-up smiles with a stain painted only on the teeth (see `public/smiles/`). Teeth are found by brightness plus *low redness* (red minus green is small on teeth, large on lips and skin), limited to an ellipse around the mouth. Swap these for real cases as soon as possible.
 
 ## 6. Required global CSS
 

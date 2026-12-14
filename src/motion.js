@@ -43,7 +43,7 @@ export function initMotion(root, baPos) {
     })
 
     // Smile library: the smile splits open as you scroll, revealing the title.
-    const intro = root.querySelector('.smiles-intro')
+    const intro = root.querySelector('.smiles')
     if (intro) {
       gsap.timeline({ scrollTrigger: { trigger: intro, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
         .to('[data-split-top]', { yPercent: -55, ease: 'power1.in' }, 0)
@@ -68,7 +68,7 @@ export function initMotion(root, baPos) {
     const ba = root.querySelector('[data-ba]')
     if (ba && baPos) {
       const o = { v: 85 }
-      gsap.to(o, { v: 50, duration: 1.6, ease: 'power3.inOut', onUpdate: () => (baPos.value = o.v), scrollTrigger: { trigger: ba, start: 'top 65%', once: true } })
+      gsap.to(o, { v: 50, duration: 1.6, ease: 'power3.inOut', onUpdate: () => (baPos.value = o.v), scrollTrigger: { trigger: '.smiles', start: 'top -75%', once: true } }) // once the split has opened
     }
   }, root)
 

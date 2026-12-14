@@ -28,9 +28,10 @@ const services = [
 
 // Stand-in images: "before" is the same photo, toned down. Replace with real patient cases.
 const smiles = [
-  ['Teeth whitening', 'Several shades brighter in a single visit.', '1790575188407-5f697a0ed65e'],
-  ['Stain removal', 'Years of tea and coffee stains, polished away.', '1790575169445-16361a80bfb3'],
-  ['Smile refresh', 'Cleaning, polishing and whitening together.', '1663182234283-28941e7612da'],
+  // ponytail: stand-in cases (stock smiles, before shade simulated on the teeth only). Swap for real patient photos.
+  ['Teeth whitening', 'Several shades brighter in a single visit.', 'whitening'],
+  ['Stain removal', 'Years of tea and coffee stains, polished away.', 'stains'],
+  ['Smile refresh', 'Cleaning, polishing and whitening together.', 'refresh'],
 ]
 
 const steps = [
@@ -153,40 +154,29 @@ onBeforeUnmount(() => { removeEventListener('scroll', onScroll); stop() })
       </div>
     </section>
 
-    <!-- Smile library: before / after -->
+    <!-- Smile library: a close-up smile splits open to reveal the before / after gallery (same effect as K1). -->
     <section id="smiles" class="smiles">
-      <!-- Pinned intro: a close-up smile splits open to reveal the title (same effect as K1). -->
-      <div class="smiles-intro">
-        <div class="smiles-pin">
-          <div class="smiles-content">
+      <div class="smiles-pin">
+        <div class="smiles-content">
+          <div class="smiles-head">
             <span class="over">Smile library</span>
             <h2>See the <em>difference.</em></h2>
           </div>
-          <div class="split split-top" data-split-top><img :src="u('1663182245833-7dd667277043', 2000)" alt=""></div>
-          <div class="split split-bot" data-split-bot><img :src="u('1663182245833-7dd667277043', 2000)" alt=""></div>
-          <div class="split-label" data-split-label>Every smile tells a story</div>
+          <div class="ba" data-ba :style="{ '--pos': pos + '%' }">
+            <img class="ba-after" :src="`/smiles/${smiles[ui.smile][2]}-after.jpg`" :alt="smiles[ui.smile][0] + ', after'">
+            <img class="ba-before" :src="`/smiles/${smiles[ui.smile][2]}-before.jpg`" alt="" aria-hidden="true">
+            <span class="ba-tag l">Before</span><span class="ba-tag r">After</span>
+            <span class="ba-line" aria-hidden="true"><i>⟷</i></span>
+            <input v-model.number="pos" type="range" min="0" max="100" step="0.5" aria-label="Compare before and after">
+          </div>
+          <div class="cases">
+            <button v-for="([name], i) in smiles" :key="name" :class="{ on: ui.smile === i }" @click="pick(i)">{{ name }}</button>
+          </div>
+          <p class="case-note">{{ smiles[ui.smile][1] }} <span>Drag to compare.</span></p>
         </div>
-      </div>
-      <div class="wrap smiles-in">
-        <div class="smiles-copy" data-reveal>
-          <p>Drag the handle to compare before and after.</p>
-          <ol class="cases">
-            <li v-for="([name, note], i) in smiles" :key="name">
-              <button :class="{ on: ui.smile === i }" @click="pick(i)">
-                <span>{{ String(i + 1).padStart(2, '0') }}</span>
-                <b>{{ name }}</b>
-                <small>{{ note }}</small>
-              </button>
-            </li>
-          </ol>
-        </div>
-        <div class="ba" data-reveal data-ba :style="{ '--pos': pos + '%' }">
-          <img class="ba-after" :src="u(smiles[ui.smile][2], 1400)" :alt="smiles[ui.smile][0] + ', after'">
-          <img class="ba-before" :src="u(smiles[ui.smile][2], 1400)" :alt="smiles[ui.smile][0] + ', before'" aria-hidden="true">
-          <span class="ba-tag l">Before</span><span class="ba-tag r">After</span>
-          <span class="ba-line" aria-hidden="true"><i>⟷</i></span>
-          <input v-model.number="pos" type="range" min="0" max="100" step="0.5" aria-label="Compare before and after">
-        </div>
+        <div class="split split-top" data-split-top><img :src="u('1663182245833-7dd667277043', 2000)" alt=""></div>
+        <div class="split split-bot" data-split-bot><img :src="u('1663182245833-7dd667277043', 2000)" alt=""></div>
+        <div class="split-label" data-split-label>Every smile tells a story</div>
       </div>
     </section>
 
