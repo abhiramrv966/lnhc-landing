@@ -128,12 +128,15 @@ onBeforeUnmount(() => { removeEventListener('scroll', onScroll); stop() })
       <header class="head" data-reveal>
         <span class="over dark">Treatments</span>
         <h2>Everything your smile needs, <em>in one place.</em></h2>
+        <p class="count-line"><b data-count="7">7</b> treatments, one trusted clinic</p>
       </header>
       <div class="care-grid">
         <div class="care-frame" aria-hidden="true">
-          <TransitionGroup name="xfade">
-            <img v-for="([, , id], i) in services" v-show="ui.service === i" :key="id" :src="u(id, 1000)" alt="" loading="lazy">
-          </TransitionGroup>
+          <div class="zoom-layer" data-zoom>
+            <TransitionGroup name="xfade">
+              <img v-for="([, , id], i) in services" v-show="ui.service === i" :key="id" :src="u(id, 1000)" alt="" loading="lazy">
+            </TransitionGroup>
+          </div>
         </div>
         <ol class="care-list" data-stagger>
           <li v-for="([name, desc, id], i) in services" :key="name" :class="{ on: ui.service === i }">
@@ -152,10 +155,20 @@ onBeforeUnmount(() => { removeEventListener('scroll', onScroll); stop() })
 
     <!-- Smile library: before / after -->
     <section id="smiles" class="smiles">
+      <!-- Pinned intro: a close-up smile splits open to reveal the title (same effect as K1). -->
+      <div class="smiles-intro">
+        <div class="smiles-pin">
+          <div class="smiles-content">
+            <span class="over">Smile library</span>
+            <h2>See the <em>difference.</em></h2>
+          </div>
+          <div class="split split-top" data-split-top><img :src="u('1663182245833-7dd667277043', 2000)" alt=""></div>
+          <div class="split split-bot" data-split-bot><img :src="u('1663182245833-7dd667277043', 2000)" alt=""></div>
+          <div class="split-label" data-split-label>Every smile tells a story</div>
+        </div>
+      </div>
       <div class="wrap smiles-in">
         <div class="smiles-copy" data-reveal>
-          <span class="over">Smile library</span>
-          <h2>See the <em>difference.</em></h2>
           <p>Drag the handle to compare before and after.</p>
           <ol class="cases">
             <li v-for="([name, note], i) in smiles" :key="name">
