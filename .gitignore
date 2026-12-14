@@ -1,0 +1,6 @@
+node_modules
+dist
+dev-dist
+_design
+*.zip
+.claude/settings.local.json
