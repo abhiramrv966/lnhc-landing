@@ -103,7 +103,7 @@ onBeforeUnmount(() => { removeEventListener('scroll', onScroll); stop() })
 
   <!-- Hero -->
   <section id="top" class="hero">
-    <img class="hero-img" data-hero-img :src="u('1708144824610-f078a8cc926f', 2400)" alt="A man smiling" fetchpriority="high">
+    <img class="hero-img" data-hero-img :src="u('1616391182219-e080b4d1043a', 2400)" alt="A treatment room at the clinic" fetchpriority="high">
     <div class="hero-shade"></div>
     <div class="wrap hero-in">
       <p class="over" data-hero-in>K R Nagar · Mysuru</p>
