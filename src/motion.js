@@ -11,7 +11,7 @@ export let lenis = null
 export function initMotion(root, baPos) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {}
 
-  lenis = new Lenis({ lerp: 0.1, anchors: { offset: -20 } })
+  lenis = new Lenis({ lerp: 0.1, anchors: { offset: -40 } })
   lenis.on('scroll', ScrollTrigger.update)
   const tick = (t) => lenis.raf(t * 1000)
   gsap.ticker.add(tick)
@@ -43,7 +43,7 @@ export function initMotion(root, baPos) {
     })
 
     // Smile library: the smile splits open as you scroll, revealing the title.
-    const intro = root.querySelector('.smiles')
+    const intro = root.querySelector('[data-split-top]')?.closest('section')
     if (intro) {
       gsap.timeline({ scrollTrigger: { trigger: intro, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
         .to('[data-split-top]', { yPercent: -55, ease: 'power1.in' }, 0)
@@ -60,15 +60,14 @@ export function initMotion(root, baPos) {
       gsap.to(n, { v: +el.dataset.count, duration: 1.4, ease: 'power2.out', onUpdate: () => (el.textContent = Math.round(n.v)), scrollTrigger: { trigger: el, start: 'top 90%', once: true } })
     })
 
-    // Extras on this site: hero drift, statement words, before/after hint.
-    gsap.to('[data-hero-img]', { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+    // Extras: statement words, before/after hint.
     if (words) {
       gsap.fromTo(words.children, { opacity: 0.15 }, { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger: { trigger: words, start: 'top 80%', end: 'bottom 45%', scrub: true } })
     }
     const ba = root.querySelector('[data-ba]')
     if (ba && baPos) {
       const o = { v: 85 }
-      gsap.to(o, { v: 50, duration: 1.6, ease: 'power3.inOut', onUpdate: () => (baPos.value = o.v), scrollTrigger: { trigger: '.smiles', start: 'top -75%', once: true } }) // once the split has opened
+      gsap.to(o, { v: 50, duration: 1.6, ease: 'power3.inOut', onUpdate: () => (baPos.value = o.v), scrollTrigger: { trigger: ba, start: 'top 70%', once: true } })
     }
   }, root)
 
