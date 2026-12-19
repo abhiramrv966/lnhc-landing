@@ -222,7 +222,7 @@ onBeforeUnmount(() => stop())
     <!-- Doctor -->
     <section id="doctor" class="wrap block split">
       <div class="doc-card" data-reveal>
-        <img src="/mark-white.png" alt="" width="200" height="164">
+        <img src="/dr-hemesh.jpg" alt="Dr. Hemesh, Dental Surgeon, in the treatment room" width="829" height="1205" loading="lazy">
       </div>
       <div class="split-copy" data-reveal>
         <h2 class="title">Meet Dr. Hemesh</h2>
